@@ -1,0 +1,11 @@
+# Mixed commutators of pointwise commuting homomorphisms
+
+Let $A$ be abelian and let $a,b\colon A\to G$ be group homomorphisms. Suppose $a(x)$ and $b(x)$ commute for each $x$ and $G$ has no involutions. Lean verifies that every mixed commutator $[a(x),b(y)]$ centralizes both images. This checks the weak commutativity calculation used to control the two copies of an abelian subgroup in Shumyatsky’s problem. [Kourovka Problem 12.100](https://arxiv.org/html/1401.0300v52#p524.1) · [Prior argument in issue #2](https://github.com/lean4human/L4H-20261217-173118-DE8B-PeriodicGroupRegularOrderFour/issues/2#issuecomment-7875159151)
+
+The proof uses $[u,v]=u^{-1}v^{-1}uv$ and $h^g=g^{-1}hg$. Expanding pointwise commutation at $xy^{-1}$ yields $[a(x),b(y)]=[b(x),a(y)]$. Expanding this identity at $xz$ in the first argument shows that conjugation by $a(z)$ and by $b(z)$ agree on each mixed commutator. The product expansion then shows that the mixed commutators commute with each other. For $h(x,y)=[a(x),b(y)]$, the resulting displacement $h(x,y)^{a(z)}h(x,y)^{-1}$ is symmetric in $x,z$ and is inverted by exchanging $x,y$. Applying the two exchanges in succession three times makes the displacement equal to its inverse. The hypothesis on involutions makes it trivial.
+
+For the finite check, use the example from issue #2 with $A=\mathbb F_3^2$. Its ambient elements are $(u,v,t)$ with central coordinate $t\in\mathbb F_3$, and the central term of the product is $t+t'+2(\det(u,v')+\det(v,u'))$. The first and second coordinate inclusions commute on equal inputs, since $\det(u,u)=0$. The mixed commutator for inputs $(1,0)$ and $(0,1)$ is $(0,0,1)$ and is central. This exhibits a nonidentity mixed commutator satisfying the conclusion.
+
+## Verification
+
+Run `lean --trust=0 -DwarningAsError=true WeakCommutativity.lean` with Lean 4.35.0 and Mathlib at `56a005855ea17e0b0958f73ec801ae140b0a1679`. The four audits list only `propext`. The remaining group-theoretic reduction and the general local finiteness question remain open. Original files in this directory are available under CC BY 4.0. [Frozen target](../../lean/targets/proposition/Target.lean) · [License](https://creativecommons.org/licenses/by/4.0/)
