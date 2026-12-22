@@ -170,6 +170,58 @@ theorem cross_commutes_with_images (a b : A →* G)
       _ = _ := by rw [fixed]
   exact ⟨ofFixed fixedA, ofFixed fixedB⟩
 
+
+theorem cross_mul_first (a b : A →* G)
+    (pointwise : ∀ x, Commute (a x) (b x))
+    (noInvolutions : ∀ g : G, g ^ 2 = 1 → g = 1) (x y z : A) :
+    cross (a (x * y)) (b z) = cross (a x) (b z) * cross (a y) (b z) := by
+  have commute := (cross_commutes_with_images a b pointwise noInvolutions x z y).1
+  have fixed : conjugate (cross (a x) (b z)) (a y) = cross (a x) (b z) := by
+    rw [conjugate, mul_assoc, commute.eq, ← mul_assoc, inv_mul_cancel, one_mul]
+  rw [map_mul, cross_mul_left, fixed]
+
+theorem cross_mul_second (a b : A →* G)
+    (pointwise : ∀ x, Commute (a x) (b x))
+    (noInvolutions : ∀ g : G, g ^ 2 = 1 → g = 1) (x y z : A) :
+    cross (a x) (b (y * z)) = cross (a x) (b y) * cross (a x) (b z) := by
+  have expansion (u v w : G) : cross u (v * w) =
+      cross u w * conjugate (cross u v) w := by
+    unfold cross conjugate
+    group
+  have commute := (cross_commutes_with_images a b pointwise noInvolutions x y z).2
+  rw [map_mul, expansion, conjugate, mul_assoc (b z)⁻¹, commute.eq,
+    ← mul_assoc (b z)⁻¹, inv_mul_cancel, one_mul]
+  exact (cross_commutes_with_cross a b pointwise x z x y).eq
+
+theorem crosses_generated_by_generator_pairs (a b : A →* G)
+    (pointwise : ∀ x, Commute (a x) (b x))
+    (noInvolutions : ∀ g : G, g ^ 2 = 1 → g = 1) {S : Set A}
+    (generates : Subgroup.closure S = ⊤) :
+    Subgroup.closure {g : G | ∃ x y : A, cross (a x) (b y) = g} =
+      Subgroup.closure {g : G | ∃ x ∈ S, ∃ y ∈ S, cross (a x) (b y) = g} := by
+  let H := Subgroup.closure {g : G | ∃ x ∈ S, ∃ y ∈ S, cross (a x) (b y) = g}
+  let first (y : A) : A →* G :=
+    ⟨⟨fun x => cross (a x) (b y), by simp [cross]⟩,
+      fun x z => cross_mul_first a b pointwise noInvolutions x z y⟩
+  let second (x : A) : A →* G :=
+    ⟨⟨fun y => cross (a x) (b y), by simp [cross]⟩,
+      fun y z => cross_mul_second a b pointwise noInvolutions x y z⟩
+  have all_mem (f : A →* G) (onGenerators : ∀ x ∈ S, f x ∈ H) (x : A) : f x ∈ H := by
+    have contained : Subgroup.closure S ≤ H.comap f :=
+      (Subgroup.closure_le _).mpr onGenerators
+    exact contained (by rw [generates]; exact Subgroup.mem_top x)
+  apply le_antisymm
+  · apply (Subgroup.closure_le _).mpr
+    rintro _ ⟨x, y, rfl⟩
+    apply all_mem (first y) _ x
+    intro s hs
+    apply all_mem (second s) _ y
+    intro t ht
+    exact Subgroup.subset_closure ⟨s, hs, t, ht, rfl⟩
+  · apply Subgroup.closure_mono
+    rintro _ ⟨x, _, y, _, rfl⟩
+    exact ⟨x, y, rfl⟩
+
 end WeakCommutativity
 
 #print axioms WeakCommutativity.cross_swap
@@ -178,3 +230,7 @@ end WeakCommutativity
 #print axioms WeakCommutativity.cross_commutes_with_cross
 
 #print axioms WeakCommutativity.cross_commutes_with_images
+
+#print axioms WeakCommutativity.cross_mul_first
+#print axioms WeakCommutativity.cross_mul_second
+#print axioms WeakCommutativity.crosses_generated_by_generator_pairs
